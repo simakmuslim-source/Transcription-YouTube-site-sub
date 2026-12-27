@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Субтитры — субтитры YouTube в TXT, SRT, VTT бесплатно</title>
+<meta name="description" content="Вставьте ссылку на YouTube-видео или плейлист — скачайте субтитры в TXT, SRT или VTT. Бесплатно, без регистрации для скачивания, вход только через российские сервисы: VK ID, Яндекс ID, Госуслуги.">
+<meta property="og:title" content="Субтитры — YouTube в текст за 10 секунд">
+<meta property="og:description" content="Видео или плейлист → чистый текст субтитров. TXT, SRT, VTT. Бесплатно и без лишних файлов.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff2d55'/%3E%3Crect x='14' y='22' width='36' height='7' rx='3.5' fill='white'/%3E%3Crect x='14' y='34' width='26' height='7' rx='3.5' fill='white' opacity='.75'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="header">
+  <div class="pill-nav">
+    <a class="brand" href="./" aria-label="Субтитры — на главную">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span>Субтитры</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Открыть меню"><span></span><span></span></button>
+    <nav aria-label="Основная навигация">
+      <ul class="nav-panel" id="site-menu">
+        <li><a href="#tool">Получить текст</a></li>
+        <li><a href="#formats">Форматы</a></li>
+        <li><a href="#app">Приложение</a></li>
+        <li><a href="privacy/">Конфиденциальность</a></li>
+      </ul>
+    </nav>
+    <div class="header-auth" id="headerAuth">
+      <button type="button" class="btn btn-ghost btn-sm" data-open-auth>Войти</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO: инструмент на первом экране -->
+  <section class="hero" id="tool" aria-labelledby="hero-title">
+    <div class="hero__art" aria-hidden="true">
+      <span class="orb orb--1"></span><span class="orb orb--2"></span><span class="orb orb--3"></span>
+      <div class="chip3d chip3d--a"><span>TXT</span></div>
+      <div class="chip3d chip3d--b"><span>SRT</span></div>
+      <div class="chip3d chip3d--c"><span>VTT</span></div>
+      <div class="mark-wrap"><div class="mark"><i class="mark__back"></i><b class="mark__face"><span>CC</span></b><i class="mark__gloss"></i></div></div>
+    </div>
+
+    <p class="eyebrow"><span class="rec-dot" aria-hidden="true"></span> Субтитры из видео — в чистый текст</p>
+    <h1 id="hero-title"><span class="hl">Видео или плейлист —</span><span class="accent hl">и сразу текст.</span></h1>
+    <p class="hero-sub">Вставьте ссылку на YouTube. Мы заберём доступные субтитры и отдадим <strong>только файл с текстом</strong> — без отчётов, служебных папок и лишнего мусора.</p>
+
+    <form id="fetchForm" class="url-form" novalidate>
+      <label class="sr-only" for="urlInput">Ссылка на YouTube-видео или плейлист</label>
+      <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=… или ссылка на плейлист">
+      <button type="submit" id="fetchBtn" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Получить субтитры
+      </button>
+    </form>
+    <p class="form-note">Скачивание доступно всем и без входа. Вход нужен только чтобы сохранять историю своих запросов на этом устройстве.</p>
+
+    <div id="statusBox" class="status-box" hidden role="status" aria-live="polite"></div>
+
+    <section id="resultSection" hidden aria-labelledby="resultTitle">
+      <div class="result-head">
+        <img id="resultThumb" alt="" hidden>
+        <div>
+          <h2 id="resultTitle">Результат</h2>
+          <p id="resultMeta" class="muted"></p>
+        </div>
+      </div>
+      <div class="controls-row">
+        <label>Язык
+          <select id="langSelect"></select>
+        </label>
+        <div class="download-group" role="group" aria-label="Скачать">
+          <button type="button" id="dlTxt" class="btn btn-primary btn-sm">Скачать TXT</button>
+          <button type="button" id="dlSrt" class="btn btn-secondary btn-sm">SRT</button>
+          <button type="button" id="dlVtt" class="btn btn-secondary btn-sm">VTT</button>
+          <button type="button" id="copyBtn" class="btn btn-ghost btn-sm">Копировать текст</button>
+        </div>
+      </div>
+      <div id="playlistBar" class="playlist-bar" hidden>
+        <p id="playlistInfo" class="muted"></p>
+        <button type="button" id="dlPlaylistTxt" class="btn btn-secondary btn-sm">Весь плейлист одним TXT</button>
+      </div>
+      <div id="playlistList" class="playlist-list" hidden></div>
+      <h3 class="preview-title">Предпросмотр</h3>
+      <pre id="transcriptPreview" class="preview"></pre>
+    </section>
+  </section>
+
+  <!-- КАК РАБОТАЕТ -->
+  <section class="section" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">Три шага — и у вас текст</h2>
+      <div class="steps">
+        <article><span class="step-num">1</span><h3>Ссылка</h3><p>Видео, Shorts или целый плейлист — вставьте ссылку в поле выше.</p></article>
+        <article><span class="step-num">2</span><h3>Субтитры</h3><p>Берём ручные субтитры автора, а если их нет — автоматические субтитры YouTube.</p></article>
+        <article><span class="step-num">3</span><h3>Только текст</h3><p>На выходе один чистый файл. Никаких CSV-отчётов, манифестов и служебных папок внутри.</p></article>
+      </div>
+      <div class="honest-box">
+        <h3>Честно о границах бесплатного сервиса</h3>
+        <p>Если у видео нет субтитров, мы так и скажем — выдумывать текст не будем. YouTube также иногда ограничивает автоматические запросы, поэтому для отдельных видео получение может временно не сработать; попробуйте чуть позже или другое видео. Распознавание речи по звуку требует больших вычислительных мощностей и в бесплатный веб-сервис не входит.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ФОРМАТЫ -->
+  <section class="section" id="formats" aria-labelledby="formats-title">
+    <div class="wrap">
+      <h2 id="formats-title">Форматы на любой сценарий</h2>
+      <div class="format-grid">
+        <article class="format-card" style="--s1:#ff5c7a;--s2:#ff2d55">
+          <span class="format-badge">TXT</span>
+          <h3>Для чтения и учёбы</h3>
+          <p>Чистый текст без таймкодов: конспекты, рефераты, перевод, анализ. Дубли строк от автогенерации убираются автоматически.</p>
+        </article>
+        <article class="format-card" style="--s1:#ffb020;--s2:#ff7a18">
+          <span class="format-badge">SRT</span>
+          <h3>Для плееров и монтажа</h3>
+          <p>Классический формат субтитров с таймкодами. Открывается в VLC, Premiere, DaVinci Resolve и любом редакторе.</p>
+        </article>
+        <article class="format-card" style="--s1:#2ecc71;--s2:#0ea968">
+          <span class="format-badge">VTT</span>
+          <h3>Для веба</h3>
+          <p>WebVTT для сайтов и HTML5-видео: дорожка субтитров прямо в странице, как задумано стандартом.</p>
+        </article>
+      </div>
+      <ul class="stats" aria-label="Ключевые цифры">
+        <li><b data-count="3">0</b><span>формата скачивания</span></li>
+        <li><b data-count="0">0 ₽</b><span>цена сервиса</span></li>
+        <li><b data-count="100">0</b><span>% без лишних файлов</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ПРИЛОЖЕНИЕ -->
+  <section class="section" id="app" aria-labelledby="app-title">
+    <div class="wrap app-box">
+      <h2 id="app-title">Приложение для телефона и планшета</h2>
+      <p>Тот же сервис — как приложение. В браузере его можно установить кнопкой «Установить» (PWA), а для Android собирается APK из открытого кода: он появится в Releases этого репозитория после запуска сборки.</p>
+      <div class="app-actions">
+        <a class="btn btn-primary" id="apkLink" href="https://github.com/simakmuslim-source/Transcription-YouTube-site-sub/releases" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          Скачать APK (Android)
+        </a>
+        <button type="button" id="installBtn" class="btn btn-secondary" hidden>Установить как приложение</button>
+      </div>
+      <p class="muted small">APK собирается бесплатно в GitHub Actions из папки <code>android/</code>. Публикация в RuStore — бесплатно для российского разработчика, это следующий шаг после первых пользователей.</p>
+    </div>
+  </section>
+
+  <!-- CTA + FOOTER: HLS-фон, liquid glass (паттерн из задания пользователя) -->
+  <section class="cta-footer" aria-labelledby="cta-title">
+    <video id="ctaVideo" autoplay loop muted playsinline preload="metadata" aria-hidden="true"
+           poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720'%3E%3Crect width='1280' height='720' fill='%2308080a'/%3E%3C/svg%3E"></video>
+    <div class="cta-fade cta-fade--top" aria-hidden="true"></div>
+    <div class="cta-fade cta-fade--bottom" aria-hidden="true"></div>
+    <div class="cta-inner">
+      <h2 id="cta-title">Ваше следующее видео<br>начнётся с текста.</h2>
+      <p>Вставьте ссылку — и скачайте субтитры. Бесплатно, без регистрации для скачивания и без лишних файлов.</p>
+      <div class="cta-actions">
+        <a class="liquid-glass-strong" href="#tool">Получить субтитры
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+        <a class="btn btn-white" href="#formats">Смотреть форматы
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </a>
+      </div>
+      <div class="cta-footer-bar">
+        <p>© 2026 Субтитры. Бесплатный сервис транскрипции YouTube.</p>
+        <nav aria-label="Подвал">
+          <a href="privacy/">Конфиденциальность</a>
+          <a href="terms/">Условия</a>
+          <a href="#tool">Наверх</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- МОДАЛКА ВХОДА: только российские сервисы -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button type="button" class="modal-close" id="authClose" aria-label="Закрыть">×</button>
+    <h2 id="authTitle">Вход в «Субтитры»</h2>
+    <p class="muted">Вход только через российские сервисы — это требование юрисдикции РФ для этого сайта. Почта Gmail и зарубежные провайдеры здесь не используются. Скачивание субтитров доступно и без входа.</p>
+    <div class="auth-providers">
+      <button type="button" class="provider provider--vk" data-provider="vk">
+        <span class="provider-badge">VK</span>
+        <span><strong>VK ID</strong><small>Вход через ВКонтакте</small></span>
+      </button>
+      <button type="button" class="provider provider--yandex" data-provider="yandex">
+        <span class="provider-badge provider-badge--ya">Я</span>
+        <span><strong>Яндекс ID</strong><small>Вход через Яндекс</small></span>
+      </button>
+      <button type="button" class="provider provider--gos" data-provider="gosuslugi">
+        <span class="provider-badge provider-badge--gos">ГУ</span>
+        <span><strong>Госуслуги</strong><small>Подтверждённая учётная запись</small></span>
+      </button>
+    </div>
+    <form id="emailForm" class="email-form" novalidate>
+      <h3>Или вход по российской почте</h3>
+      <p class="muted small">Только домены российских сервисов: mail.ru, bk.ru, inbox.ru, list.ru, yandex.ru / ya.ru. Одноразовая ссылка придёт на эту почту.</p>
+      <label class="sr-only" for="emailInput">Электронная почта</label>
+      <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@mail.ru">
+      <button type="submit" class="btn btn-primary">Получить ссылку для входа</button>
+      <p id="emailMsg" class="auth-msg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="muted small">Продолжая, вы соглашаетесь с <a href="terms/">условиями</a> и <a href="privacy/">политикой конфиденциальности</a>. Сейчас кнопки провайдеров показывают экран настройки: после регистрации приложения в VK ID / Яндекс ID / ЕСИА сюда встанут настоящие OAuth-ссылки (см. README, раздел «Вход»).</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
