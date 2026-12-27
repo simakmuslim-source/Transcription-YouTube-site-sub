@@ -94,9 +94,13 @@
     return null;
   }
 
+  // Резервные публичные прокси (без ключа). Основной надёжный путь — ваш Worker (SUBTITRY_API):
+  // бесплатные прокси периодически недоступны, поэтому при пустом API получение субтитров
+  // может не сработать — сайт честно сообщает об ошибке, а не показывает пустой результат.
   var PROXIES = [
-    function (u) { return "https://corsproxy.io/?url=" + encodeURIComponent(u); },
-    function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); }
+    function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); },
+    function (u) { return "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u); },
+    function (u) { return "https://corsproxy.io/?url=" + encodeURIComponent(u); }
   ];
   function fetchWithTimeout(url, ms) {
     var c = new AbortController();
@@ -334,6 +338,8 @@
   // Анимированные счётчики (паттерн simaklaw)
   document.querySelectorAll("[data-count]").forEach(function (el) {
     var target = parseInt(el.getAttribute("data-count") || "0", 10);
+    var finalLabel = el.textContent.trim();
+    el.textContent = finalLabel; // финальное значение видно сразу, анимация — усиление
     var suffix = el.textContent.indexOf("₽") >= 0 ? " ₽" : "";
     var prefix = el.textContent.indexOf("%") >= 0 ? "" : "";
     var started = false;
@@ -373,27 +379,47 @@
   (function initCtaVideo() {
     var video = $("ctaVideo");
     if (!video) return;
-    var SRC = "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8";
+    // Основной поток из задания (Mux) может быть закрыт политикой владельца для чужих доменов.
+    // Поэтому пробуем его первым, а при ошибке манифеста — открытый тестовый HLS-поток.
+    var SOURCES = [
+      "https://stream.mux.com/8wrHPCX2dC3msyYU9ObwqNdm00u3ViXvOSHUMRYSEe5Q.m3u8",
+      "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+    ];
     var started = false;
+    function playSource(i) {
+      if (i >= SOURCES.length) return; // фон останется тёмным градиентом — сайт не ломается
+      var src = SOURCES[i];
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.onerror = function () { playSource(i + 1); };
+        video.src = src;
+        var pr = video.play();
+        if (pr && pr.catch) pr.catch(function () { /* автоплей мог быть запрещён — ок */ });
+        return;
+      }
+      if (window.Hls && window.Hls.isSupported()) {
+        var hls = new window.Hls({ enableWorker: true });
+        hls.loadSource(src);
+        hls.attachMedia(video);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
+        hls.on(window.Hls.Events.ERROR, function (_e, data) {
+          if (data && data.fatal) { try { hls.destroy(); } catch (e) {} playSource(i + 1); }
+        });
+        return;
+      }
+      playSource(i + 1);
+    }
     function start() {
       if (started) return;
       started = true;
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = SRC;
-        video.play().catch(function () {});
-        return;
+      if (window.Hls || !window.Hls) {
+        var s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
+        s.onload = function () { playSource(0); };
+        s.onerror = function () { playSource(0); };
+        document.head.appendChild(s);
+        // если canPlayType нативный — не ждём CDN
+        if (video.canPlayType("application/vnd.apple.mpegurl")) playSource(0);
       }
-      var s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js";
-      s.onload = function () {
-        if (window.Hls && window.Hls.isSupported()) {
-          var hls = new window.Hls({ enableWorker: true });
-          hls.loadSource(SRC);
-          hls.attachMedia(video);
-          hls.on(window.Hls.Events.MANIFEST_PARSED, function () { video.play().catch(function () {}); });
-        }
-      };
-      document.head.appendChild(s);
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (en) {

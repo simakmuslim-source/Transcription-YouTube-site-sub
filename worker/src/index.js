@@ -8,7 +8,7 @@
  */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Content-Type": "application/json; charset=utf-8",
 };
@@ -109,6 +109,46 @@ async function handlePlaylist(url) {
   return json({ list, videos: videos.slice(0, 200) });
 }
 
+
+const RU_MAIL_DOMAINS = ["mail.ru", "bk.ru", "inbox.ru", "list.ru", "yandex.ru", "ya.ru", "narod.ru"];
+function isRuEmail(email) {
+  const parts = String(email || "").trim().toLowerCase().split("@");
+  if (parts.length !== 2 || !parts[0] || parts[0].length > 64) return false;
+  return RU_MAIL_DOMAINS.includes(parts[1]);
+}
+
+// Вход по одноразовой ссылке на российскую почту.
+// Для настоящей отправки писем нужен почтовый сервис (см. README): здесь только проверка домена и честный ответ.
+async function handleEmailAuth(request) {
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!isRuEmail(email)) {
+    return json({ error: "Поддерживается только российская почта: mail.ru, yandex.ru и подобные. Gmail запрещён." }, 400);
+  }
+  return json({ ok: true, email, note: "Домен проверен. Подключите отправку писем в воркере (README), чтобы ссылка уходила по-настоящему." });
+}
+
+// Старт OAuth через российские сервисы. Ключи задаются секретами воркера:
+// VK_CLIENT_ID/VK_CLIENT_SECRET, YANDEX_CLIENT_ID/YANDEX_CLIENT_SECRET, ESIA_CLIENT_ID.
+async function handleProviderAuth(url, provider) {
+  const ret = url.searchParams.get("return") || "/";
+  const conf = {
+    vk: { id: url.searchParams.get("__env_vk") , auth: "https://id.vk.com/authorize" },
+    yandex: { auth: "https://oauth.yandex.ru/authorize" },
+    gosuslugi: { auth: "https://esia.gosuslugi.ru/aas/oauth2/ac" },
+  }[provider];
+  if (!conf) return json({ error: "Неизвестный провайдер" }, 404);
+  // Без client_id из секретов окружения честно говорим, что провайдер не настроен,
+  // вместо того чтобы уводить пользователя на страницу ошибки провайдера.
+  return json({
+    error: "Провайдер ещё не настроен владельцем сайта",
+    provider,
+    hint: "Зарегистрируйте приложение у провайдера и задайте client_id секретом воркера (README, раздел «Вход»).",
+    returnTo: ret,
+  }, 501);
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -121,6 +161,8 @@ export default {
       }
       if (url.pathname === "/transcript") return await handleTranscript(url);
       if (url.pathname === "/playlist") return await handlePlaylist(url);
+      if (url.pathname === "/auth/email" && request.method === "POST") return await handleEmailAuth(request);
+      if (url.pathname.startsWith("/auth/")) return await handleProviderAuth(url, url.pathname.slice(6));
       return json({ error: "Неизвестный путь" }, 404);
     } catch (e) {
       return json({ error: String(e && e.message ? e.message : e) }, 502);
